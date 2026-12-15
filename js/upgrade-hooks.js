@@ -35,7 +35,9 @@ export const hookState = {
     stlUrl: new URL('../assets/models/Vaanibridge.stl', import.meta.url).href
   },
   demo: null,
-  photos: {},
+  photos: {
+     Vaibhav: './assets/media/vaibhav.jpg',
+  },
 };
 export const HOOK_EVENT = 'vaanibridge:hooks';
 
