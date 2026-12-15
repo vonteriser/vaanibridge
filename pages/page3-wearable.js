@@ -6,9 +6,9 @@
  * Shows a layered technical wireframe of the 85mm x 54mm badge inside a CSS 3D
  * perspective stage, four directional camera cuts, and four inspection HUD cards.
  *
- * Future upgrade: call window.VaaniBridgeHooks.mountWearableSTL({ stlUrl }).
+ * Future upgrade: call window.VaaniBridgeHooks.mountWearableGLB({ stlUrl }).
  * This page listens for that hook, hides the "releasing soon" badge, mounts the
- * STL viewer inside #wearable-3d-viewport and re-binds the same four camera cuts.
+ * GLB viewer inside #wearable-3d-viewport and re-binds the same four camera cuts.
  */
 
 import { icon } from '../assets/icons/svg-icons.js';
@@ -172,7 +172,7 @@ export default {
 
               <div class="lock-card studio-lock" id="wearable-lock">
                 <span class="status-pill status-pill-accent"><i class="dot dot-pulse"></i><span class="mono">[IN PROGRESS — RELEASING SOON]</span></span>
-                <p class="lock-sub">Interactive 3D .STL Hardware Model &amp; Automated Camera Tour Pending Final Enclosure Upload</p>
+                <p class="lock-sub">Interactive 3D .GLB Hardware Model &amp; Automated Camera Tour Pending Final Enclosure Upload</p>
               </div>
 
               <div class="studio-bar" role="group" aria-label="Camera transitions">
@@ -238,7 +238,7 @@ export default {
       }
     }
 
-    /** Apply a mounted .STL (hook) when available. */
+    /** Apply a mounted .GLB (hook) when available. */
     async function applyGlbHook() {
       if (!hookState.glb || viewer) return;
       try {
