@@ -1637,6 +1637,7 @@
 }
 
 .portrait-photo {
+  display: block;
   object-fit: cover;
 }
 
