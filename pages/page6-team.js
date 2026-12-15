@@ -171,7 +171,7 @@ export default {
     document.addEventListener(HOOK_EVENT, onHookEvent);
 
     // Start with the first listed team member.
-    select(0, { reframe: false });
+    select(1, { reframe: false });
 
     return () => {
       stopTyping();
