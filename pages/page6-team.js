@@ -14,10 +14,10 @@ import { blankTreeSVG } from '../assets/icons/svg-icons.js';
 import { hookState, HOOK_EVENT } from '../js/upgrade-hooks.js';
 
 const MEMBERS = [
-  { name: 'Shivang', role: 'Speech Recognition & Audio Engineering' },
+  { name: 'Shivang', role: 'Speech Recognition & Audio Engineering', photo: './assets/media/Shivang.png' },
   { name: 'Vaibhav', role: 'Conservative Interpretation & Adaptation', photo: './assets/media/vaibhav.jpg?v=30d8492' },
-  { name: 'Divyansh', role: 'Evaluation Framework & Verification' },
-  { name: 'Shivansh', role: 'Wearable Enclosure & Interface Design' },
+  { name: 'Divyansh', role: 'Evaluation Framework & Verification', photo: './assets/media/Divyansh.png' },
+  { name: 'Shivansh', role: 'Wearable Enclosure & Interface Design', photo: './assets/media/Shivansh.png' },
 ];
 
 const TYPE_DELAY_MS = 65; // per letter
