@@ -21,10 +21,10 @@
  *           chapters: [0, 24, 61, 98, 140],
  *         })
  *
- *   window.VaaniBridgeHooks.setTeamPhotos({ Daksh, Shivang, Vaibhav, Divyansh, Shivansh })
+ *   window.VaaniBridgeHooks.setTeamPhotos({ Shivang, Vaibhav, Divyansh, Shivansh })
  *       Page 6. Replaces the Blank Tree silhouette with a real portrait URL in
  *       the spotlight card and in the bottom preview strip.
- *         VaaniBridgeHooks.setTeamPhotos({ Daksh: './assets/media/daksh.jpg' })
+ *         VaaniBridgeHooks.setTeamPhotos({ Shivang: './assets/media/shivang.jpg' })
  *
  * How it works: each hook stores its options in `hookState` and fires a
  * "vaanibridge:hooks" event. The matching page applies the state when it mounts
