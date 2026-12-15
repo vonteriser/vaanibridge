@@ -435,9 +435,9 @@ export function createSwarm(canvas) {
     return job;
   }
 
-  /** Called when every visible element is built: idle cursors join the pointer halo. */
+  /** Called when every visible element is built: idle cursors stay on their border slots. */
   function settle() {
-    if (state.mode !== 'follow' && state.mode !== 'blackout') state.mode = 'follow';
+    if (state.mode !== 'perimeter' && state.mode !== 'blackout') state.mode = 'perimeter';
   }
 
   /* ------------------------------------------------------------------ */
