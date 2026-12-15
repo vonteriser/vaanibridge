@@ -31,8 +31,8 @@
  * AND whenever the event fires, so hooks work before or after the page is open.
  */
 export const hookState = {
-  stl: {
-    stlUrl: new URL('../assets/models/Vaanibridge.stl', import.meta.url).href
+  glb: {
+    glbUrl: './assets/models/Vaanibridge.glb?v=7f620b07'
   },
   demo: null,
   photos: {
@@ -47,9 +47,9 @@ function notify(type) {
 
 window.VaaniBridgeHooks = {
   /** @param {{stlUrl: string, cameraStops?: object}} options */
-  mountWearableSTL(options) {
-    hookState.stl = options || null;
-    notify('stl');
+  mountWearableGLB(options) {
+    hookState.glb = options || null;
+    notify('glb');
   },
 
   /** @param {{videoSrc: string, posterSrc?: string, chapters?: Array}} options */
@@ -264,6 +264,58 @@ export async function createStlViewer(container, { stlUrl, cameraStops = {} }) {
       window.removeEventListener('resize', resize);
       if (resizeObserver) resizeObserver.disconnect();
       canvas.remove();
+    },
+  };
+}
+
+
+/* ==========================================================================
+   GLB viewer using Google's model-viewer web component.
+   The component handles glTF/GLB parsing, orbit controls and responsive sizing.
+   ========================================================================== */
+export async function createGlbViewer(container, { glbUrl }) {
+  if (!glbUrl) throw new Error('A GLB model URL is required.');
+  await import('https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js');
+  await customElements.whenDefined('model-viewer');
+
+  const model = document.createElement('model-viewer');
+  model.className = 'glb-viewer';
+  model.setAttribute('src', glbUrl);
+  model.setAttribute('alt', 'Interactive 3D model of the VaaniBridge wearable');
+  model.setAttribute('camera-controls', '');
+  model.setAttribute('interaction-prompt', 'none');
+  model.setAttribute('shadow-intensity', '1');
+  model.setAttribute('exposure', '1');
+  model.setAttribute('camera-orbit', '28deg 72deg 115%');
+  model.setAttribute('min-camera-orbit', 'auto 15deg 70%');
+  model.setAttribute('max-camera-orbit', 'auto 165deg 220%');
+  model.setAttribute('touch-action', 'pan-y');
+  container.appendChild(model);
+
+  try {
+    await new Promise((resolve, reject) => {
+      model.addEventListener('load', resolve, { once: true });
+      model.addEventListener('error', () => reject(new Error('The GLB model could not be loaded. Check the asset path and GLB file.')), { once: true });
+    });
+  } catch (error) {
+    model.remove();
+    throw error;
+  }
+
+  const cameraStops = {
+    home: '28deg 72deg 115%',
+    down: '0deg 105deg 115%',
+    left: '-70deg 75deg 115%',
+    zoom: '28deg 72deg 65%',
+    orbit: '388deg 72deg 115%',
+  };
+
+  return {
+    setCamera(name) {
+      model.cameraOrbit = cameraStops[name] || cameraStops.home;
+    },
+    destroy() {
+      model.remove();
     },
   };
 }
