@@ -12,7 +12,7 @@
  */
 
 import { icon } from '../assets/icons/svg-icons.js';
-import { hookState, HOOK_EVENT, createStlViewer } from '../js/upgrade-hooks.js';
+import { hookState, HOOK_EVENT, createGlbViewer } from '../js/upgrade-hooks.js';
 
 /** The four camera cuts. `vars` drive the CSS 3D transform of the wireframe badge. */
 const CAMERA_CUTS = [
@@ -201,7 +201,7 @@ export default {
     const hudCards = [...root.querySelectorAll('.hud-card')];
     const camButtons = [...root.querySelectorAll('.cam-btn')];
 
-    let viewer = null; // set once a real .STL is mounted via the hook
+    let viewer = null; // set once the GLB model has loaded
     let orbitReset = null;
     let destroyed = false;
 
@@ -239,10 +239,10 @@ export default {
     }
 
     /** Apply a mounted .STL (hook) when available. */
-    async function applyStlHook() {
-      if (!hookState.stl || viewer) return;
+    async function applyGlbHook() {
+      if (!hookState.glb || viewer) return;
       try {
-        viewer = await createStlViewer(badgeStage, hookState.stl);
+        viewer = await createGlbViewer(badgeStage, hookState.glb);
         if (destroyed) {
           viewer.destroy();
           return;
@@ -251,12 +251,12 @@ export default {
         badge.style.display = 'none'; // the real model replaces the wireframe placeholder
         viewport.classList.add('has-model');
       } catch (error) {
-        console.warn('STL could not be mounted; keeping the studio placeholder.', error);
+        console.warn('GLB could not be mounted; keeping the studio placeholder.', error);
       }
     }
 
     const onHookEvent = (event) => {
-      if (event.detail && event.detail.type === 'stl') applyStlHook();
+      if (event.detail && event.detail.type === 'glb') applyGlbHook();
     };
     document.addEventListener(HOOK_EVENT, onHookEvent);
 
@@ -270,7 +270,7 @@ export default {
     root.addEventListener('click', onClick);
 
     applyVars(HOME_VARS);
-    applyStlHook();
+    applyGlbHook();
 
     return () => {
       destroyed = true;
