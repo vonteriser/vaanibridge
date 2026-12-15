@@ -1735,3 +1735,8 @@
     height: 300px;
   }
 }
+
+/* Home launch station: show only the three destinations listed in the site nav. */
+#launch-grid > .launch-btn:nth-child(n + 4) {
+  display: none !important;
+}
