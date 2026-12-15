@@ -30,13 +30,13 @@
  * "vaanibridge:hooks" event. The matching page applies the state when it mounts
  * AND whenever the event fires, so hooks work before or after the page is open.
  */
-
 export const hookState = {
-  stl: null,
+  stl: {
+    stlUrl: './assets/models/Vaanibridge.stl'
+  },
   demo: null,
   photos: {},
 };
-
 export const HOOK_EVENT = 'vaanibridge:hooks';
 
 function notify(type) {
