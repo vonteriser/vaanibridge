@@ -32,7 +32,7 @@
  */
 export const hookState = {
   stl: {
-    stlUrl: './assets/models/Vaanibridge.stl'
+    stlUrl: new URL('../assets/models/Vaanibridge.stl', import.meta.url).href
   },
   demo: null,
   photos: {},
@@ -149,11 +149,14 @@ export async function createStlViewer(container, { stlUrl, cameraStops = {} }) {
   function resize() {
     const dpr = window.devicePixelRatio || 1;
     const rect = container.getBoundingClientRect();
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
+    // The route can mount while hidden; ResizeObserver will retry when visible.
+    if (!rect.width || !rect.height) return;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
     canvas.style.width = `${rect.width}px`;
     canvas.style.height = `${rect.height}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
   }
 
   function draw() {
@@ -237,6 +240,10 @@ export async function createStlViewer(container, { stlUrl, cameraStops = {} }) {
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
   window.addEventListener('resize', resize);
+  const resizeObserver = typeof ResizeObserver !== 'undefined'
+    ? new ResizeObserver(resize)
+    : null;
+  if (resizeObserver) resizeObserver.observe(container);
 
   resize();
   draw();
@@ -253,6 +260,7 @@ export async function createStlViewer(container, { stlUrl, cameraStops = {} }) {
       destroyed = true;
       cancelAnimationFrame(frameId);
       window.removeEventListener('resize', resize);
+      if (resizeObserver) resizeObserver.disconnect();
       canvas.remove();
     },
   };
