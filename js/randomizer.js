@@ -2,7 +2,7 @@
  * randomizer.js
  * -----------------------------------------------------------------------------
  * Reload randomizers.
- *  - Page 1: gives each of the 5 launch buttons a unique shape + tilt + layout.
+ *  - Page 1: gives each of the 3 launch buttons a unique shape + tilt + layout.
  *  - Page 4: shuffles the 9 scenario cards and assigns corners/tilts.
  *
  * Both are called every time the page mounts, so each reload (or revisit)
