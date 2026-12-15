@@ -1,44 +1,26 @@
 /**
  * router.js
  * -----------------------------------------------------------------------------
- * State-driven page controller.
- *
- *  - Maps page ids → page modules (each exports render() and mount()).
- *  - Mounts one page at a time inside #page-stage and tears the previous one
- *    down completely (timers, listeners, swarm jobs) so nothing leaks.
- *  - Runs the build observer: every [data-build-target] element is revealed
- *    by a swarm squad when it enters the viewport (IntersectionObserver 0.15).
- *  - Controls the bottom-up secondary navigation: hidden on Page 1, pulled up
- *    by 12 swarm cursors when leaving Page 1, sent back down on return.
- *
- * Page module contract
- *   export default {
- *     id: 'team',
- *     title: 'Team',
- *     render()            → HTML string for the page
- *     mount(root, ctx)    → optional cleanup function (called on unmount)
- *   }
- *   ctx = { swarm, navigate(id), later(fn, ms), build(el), isReducedMotion }
+ * State-driven page controller. Mounts one page at a time, owns page timers,
+ * reveals build targets, and controls the bottom-up secondary navigation.
  */
 
 import home from '../pages/page1-home.js';
 import pipeline from '../pages/page2-pipeline.js';
 import wearable from '../pages/page3-wearable.js';
-import scenarios from '../pages/page4-scenarios.js';
-import demo from '../pages/page5-demo.js';
 import team from '../pages/page6-team.js';
 
-const PAGES = { home, pipeline, wearable, scenarios, demo, team };
+const PAGES = { home, pipeline, wearable, team };
 
 const DEFAULT_PAGE = 'home';
-const STAGGER_MS = 100; // delay between elements that enter the viewport together
-const INITIAL_BUILD_WINDOW_MS = 1400; // builds after this window count as "scroll construction"
+const STAGGER_MS = 100;
+const INITIAL_BUILD_WINDOW_MS = 1400;
 
 export function createRouter({ stage, nav, swarm }) {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let currentId = null;
-  let navToken = 0; // guards against overlapping navigations
+  let navToken = 0;
   let pageCleanup = null;
   let observer = null;
   let navDocked = false;
@@ -46,11 +28,6 @@ export function createRouter({ stage, nav, swarm }) {
   let settleTimer = null;
   const timers = new Set();
 
-  /* ------------------------------------------------------------------ */
-  /* Timers owned by the active page                                     */
-  /* ------------------------------------------------------------------ */
-
-  /** setTimeout that is cancelled automatically when the page unmounts. */
   function later(fn, ms) {
     const id = setTimeout(() => {
       timers.delete(id);
@@ -66,24 +43,11 @@ export function createRouter({ stage, nav, swarm }) {
     clearTimeout(settleTimer);
   }
 
-  /* ------------------------------------------------------------------ */
-  /* Build observer                                                      */
-  /* ------------------------------------------------------------------ */
-
-  /** Debounced: once nothing new has been built for a moment, idle cursors join the pointer halo. */
   function scheduleSettle() {
     clearTimeout(settleTimer);
     settleTimer = setTimeout(() => swarm.settle(), 1200);
   }
 
-  /**
-   * Reveal one [data-build-target] element using the swarm.
-   * data-build-type:
-   *   "text"  – typography sweep squad with scanline
-   *   "panel" – wireframe squad (default)
-   *   "soft"  – simple reveal without a squad (small chips, side copy)
-   * Optional: data-squad="12" overrides the squad size.
-   */
   function build(el) {
     if (!el || el.classList.contains('is-built')) return;
     const type = el.dataset.buildType || 'panel';
@@ -104,7 +68,7 @@ export function createRouter({ stage, nav, swarm }) {
           onReveal: reveal,
         });
       } else {
-        const scrollSquad = 12 + Math.floor(Math.random() * 9); // 12–20 cursors
+        const scrollSquad = 12 + Math.floor(Math.random() * 9);
         swarm.constructElement(el, {
           squad: Number(el.dataset.squad) || (isScrollConstruction ? scrollSquad : 4),
           trace: isScrollConstruction ? 350 : 420,
@@ -115,12 +79,10 @@ export function createRouter({ stage, nav, swarm }) {
       console.warn('Swarm build failed, revealing directly.', error);
       reveal();
     }
-    // Safety net: never leave content hidden.
     later(reveal, 2600);
     scheduleSettle();
   }
 
-  /** Re-trigger staggered construction for a list of elements (e.g. after a reshuffle). */
   function rebuild(elements, stagger = STAGGER_MS) {
     elements.forEach((el, index) => {
       el.classList.remove('is-built');
@@ -153,10 +115,6 @@ export function createRouter({ stage, nav, swarm }) {
     targets.forEach((el) => observer.observe(el));
   }
 
-  /* ------------------------------------------------------------------ */
-  /* Navigation bar                                                      */
-  /* ------------------------------------------------------------------ */
-
   function setNavVisible(visible) {
     if (visible && !navDocked) {
       navDocked = true;
@@ -176,10 +134,6 @@ export function createRouter({ stage, nav, swarm }) {
       else button.removeAttribute('aria-current');
     });
   }
-
-  /* ------------------------------------------------------------------ */
-  /* Page lifecycle                                                      */
-  /* ------------------------------------------------------------------ */
 
   function teardown() {
     if (observer) {
@@ -223,7 +177,7 @@ export function createRouter({ stage, nav, swarm }) {
     if (!first) {
       stage.classList.add('is-leaving');
       await wait(170);
-      if (token !== navToken) return; // a newer navigation took over
+      if (token !== navToken) return;
     }
 
     teardown();
@@ -246,7 +200,6 @@ export function createRouter({ stage, nav, swarm }) {
     const ctx = { swarm, navigate, later, build, rebuild, isReducedMotion: reducedMotion };
     pageCleanup = page.mount(stage, ctx) || null;
 
-    // Wait one frame so layout exists before the observer measures intersections.
     requestAnimationFrame(observeBuildTargets);
   }
 
