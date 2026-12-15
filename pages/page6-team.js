@@ -15,7 +15,7 @@ import { hookState, HOOK_EVENT } from '../js/upgrade-hooks.js';
 
 const MEMBERS = [
   { name: 'Shivang', role: 'Speech Recognition & Audio Engineering' },
-  { name: 'Vaibhav', role: 'Conservative Interpretation & Adaptation' },
+  { name: 'Vaibhav', role: 'Conservative Interpretation & Adaptation', photo: new URL('../assets/media/vaibhav.jpg', import.meta.url).href },
   { name: 'Divyansh', role: 'Evaluation Framework & Verification' },
   { name: 'Shivansh', role: 'Wearable Enclosure & Interface Design' },
 ];
@@ -24,7 +24,8 @@ const TYPE_DELAY_MS = 65; // per letter
 
 /** Returns the portrait markup for a member: real photo if provided, else Blank Tree SVG. */
 function portraitMarkup(member, className = '') {
-  const photo = hookState.photos[member.name];
+  // Vaibhav's uploaded portrait is a direct page asset, not dependent on the optional photo hook.
+  const photo = member.photo || hookState.photos[member.name];
   return photo
     ? `<img class="portrait-photo ${className}" src="${photo}" alt="Portrait of ${member.name}" />`
     : blankTreeSVG({ className });
