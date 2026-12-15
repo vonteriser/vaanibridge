@@ -1,7 +1,7 @@
 /**
  * page1-home.js
  * -----------------------------------------------------------------------------
- * Page 1: Minimalist hero (top ~2/3) + randomized 5-button Launch Station
+ * Page 1: Minimalist hero (top ~2/3) + randomized 3-button Launch Station
  * (bottom ~1/3). There is no navigation bar on this page; the Launch Station
  * is the primary navigation.
  *
@@ -15,9 +15,7 @@ import { randomizeLaunchButtons } from '../js/randomizer.js';
 const DESTINATIONS = [
   { page: 'pipeline', index: '01', title: 'How It Works', subtitle: '8-stage downward flow' },
   { page: 'wearable', index: '02', title: 'Wearable 3D', subtitle: 'Badge hardware & tour' },
-  { page: 'scenarios', index: '03', title: 'Everyday Scenarios', subtitle: '9 interactive flip cards' },
-  { page: 'demo', index: '04', title: 'Prototype Demo', subtitle: '[Releasing Soon]' },
-  { page: 'team', index: '05', title: 'The Team', subtitle: '5 builders spotlight' },
+  { page: 'team', index: '03', title: 'The Team', subtitle: '4 builders spotlight' },
 ];
 
 const PILLARS = [
@@ -71,7 +69,7 @@ export default {
 
         <div class="launch-station">
           <p class="launch-label mono" data-build-target data-build-type="soft">
-            Launch Station // Select destination [01—05]
+            Launch Station // Select destination [01—03]
           </p>
           <div class="launch-grid" id="launch-grid">
             ${DESTINATIONS.map(renderLaunchButton).join('')}
