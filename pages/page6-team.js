@@ -4,9 +4,9 @@
  * Page 6: Team spotlight.
  *   Layer 1 (z-index 1): giant background name that types out character by character.
  *   Layer 2 (z-index 2): centered Blank Tree portrait card with name + role.
- *   Bottom: 5-member preview strip. Click, or use the Left/Right arrow keys.
+ *   Bottom: 4-member preview strip. Click, or use the Left/Right arrow keys.
  *
- * Future upgrade: window.VaaniBridgeHooks.setTeamPhotos({ Daksh: 'url', ... })
+ * Future upgrade: window.VaaniBridgeHooks.setTeamPhotos({ Shivang: 'url', ... })
  * swaps the Blank Tree silhouette for a real photo in the card and the strip.
  */
 
@@ -14,7 +14,6 @@ import { blankTreeSVG } from '../assets/icons/svg-icons.js';
 import { hookState, HOOK_EVENT } from '../js/upgrade-hooks.js';
 
 const MEMBERS = [
-  { name: 'Daksh', role: 'System Architecture & Core Pipeline' },
   { name: 'Shivang', role: 'Speech Recognition & Audio Engineering' },
   { name: 'Vaibhav', role: 'Conservative Interpretation & Adaptation' },
   { name: 'Divyansh', role: 'Evaluation Framework & Verification' },
@@ -39,7 +38,7 @@ export default {
     return `
       <section class="page page-team" aria-labelledby="team-title">
         <p class="team-label mono" id="team-title" data-status-pill data-build-target data-build-type="soft">
-          The Builders // VaaniBridge Engineering Team [05]
+          The Builders // VaaniBridge Engineering Team [04]
         </p>
 
         <div class="team-stage">
@@ -171,7 +170,7 @@ export default {
     document.addEventListener('keydown', onKey);
     document.addEventListener(HOOK_EVENT, onHookEvent);
 
-    // Start with Daksh, with a short delay so the stage is visible while the name types.
+    // Start with the first listed team member.
     select(0, { reframe: false });
 
     return () => {
